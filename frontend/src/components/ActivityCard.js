@@ -14,8 +14,8 @@ import { colors, getCategoryStyle } from '../theme/colors';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
-const CARD_WIDTH = SCREEN_WIDTH - 32;
-const CARD_HEIGHT = SCREEN_HEIGHT * 0.62;
+const CARD_WIDTH = SCREEN_WIDTH;
+const CARD_HEIGHT = SCREEN_HEIGHT * 0.82;
 
 function formatDate(dateStr) {
   if (!dateStr) return null;
@@ -54,7 +54,7 @@ export default function ActivityCard({ activity, onCreatorPress, style }) {
             <View style={styles.imageTitle}>
               <Text style={styles.wannaLabel}>Wanna…</Text>
               <Text style={styles.titleOnImage} numberOfLines={2}>
-                {title}
+                {title}?
               </Text>
             </View>
           </ImageBackground>
@@ -70,7 +70,7 @@ export default function ActivityCard({ activity, onCreatorPress, style }) {
             <View style={styles.imageTitle}>
               <Text style={styles.wannaLabel}>Wanna…</Text>
               <Text style={styles.titleOnImage} numberOfLines={2}>
-                {title}
+                {title}?
               </Text>
             </View>
           </LinearGradient>
@@ -148,12 +148,7 @@ const styles = StyleSheet.create({
     width: CARD_WIDTH,
     height: CARD_HEIGHT,
     backgroundColor: colors.white,
-    borderRadius: 24,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.12,
-    shadowRadius: 20,
-    elevation: 10,
+    borderRadius: 0,
     overflow: 'hidden',
   },
   imageContainer: {

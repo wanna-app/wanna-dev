@@ -27,10 +27,13 @@ router.get('/:id', auth, async (req, res) => {
 // PUT /api/users/profile — update own profile
 router.put('/profile', auth, async (req, res) => {
   try {
-    const { name, age, bio, photos, interests, location } = req.body;
+    const {
+      name, age, bio, photos, interests, location,
+      career, university, drinkingPreference, marijuanaPreference, starSign, preferences,
+    } = req.body;
     const user = await User.findByIdAndUpdate(
       req.user._id,
-      { name, age, bio, photos, interests, location },
+      { name, age, bio, photos, interests, location, career, university, drinkingPreference, marijuanaPreference, starSign, preferences },
       { new: true, runValidators: true }
     ).select('-password');
     res.json(user);

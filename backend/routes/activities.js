@@ -5,12 +5,15 @@ const Activity = require('../models/Activity');
 const Like = require('../models/Like');
 const Match = require('../models/Match');
 
-// GET /api/activities/feed — activities for the discover feed
+// GET /api/activities/feed — discover feed (excludes liked activities only, not passed)
 router.get('/feed', auth, async (req, res) => {
   try {
-    const seenActivityIds = await Like.find({ liker: req.user._id }).distinct('activity');
+    const likedActivityIds = await Like.find({
+      liker: req.user._id,
+      status: { $in: ['pending', 'accepted'] },
+    }).distinct('activity');
     const myActivityIds = await Activity.find({ creator: req.user._id }).distinct('_id');
-    const excludeIds = [...seenActivityIds.map(String), ...myActivityIds.map(String)];
+    const excludeIds = [...likedActivityIds.map(String), ...myActivityIds.map(String)];
 
     const activities = await Activity.find({
       _id: { $nin: excludeIds },
@@ -19,9 +22,33 @@ router.get('/feed', auth, async (req, res) => {
     })
       .populate('creator', 'name age photos bio interests location')
       .sort({ createdAt: -1 })
-      .limit(30);
+      .limit(50);
 
     res.json(activities);
+  } catch (err) {
+    res.status(500).json({ message: 'Server error', error: err.message });
+  }
+});
+
+// GET /api/activities/trending — popular activities by like count
+router.get('/trending', auth, async (req, res) => {
+  try {
+    const activities = await Activity.find({
+      status: 'active',
+    })
+      .populate('creator', 'name age photos bio interests location')
+      .sort({ createdAt: -1 })
+      .limit(50);
+
+    const withCounts = await Promise.all(
+      activities.map(async (a) => {
+        const likeCount = await Like.countDocuments({ activity: a._id, status: 'pending' });
+        return { ...a.toObject(), likeCount };
+      })
+    );
+    withCounts.sort((a, b) => b.likeCount - a.likeCount);
+
+    res.json(withCounts);
   } catch (err) {
     res.status(500).json({ message: 'Server error', error: err.message });
   }
@@ -185,6 +212,30 @@ router.post('/:id/likes/:likeId/decline', auth, async (req, res) => {
     await like.save();
 
     res.json({ message: 'Declined' });
+  } catch (err) {
+    res.status(500).json({ message: 'Server error', error: err.message });
+  }
+});
+
+// PUT /api/activities/:id — edit own activity
+router.put('/:id', auth, async (req, res) => {
+  try {
+    const activity = await Activity.findById(req.params.id);
+    if (!activity) return res.status(404).json({ message: 'Activity not found' });
+
+    if (activity.creator.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ message: 'Not authorized' });
+    }
+
+    const { title, category, description, date, location } = req.body;
+    activity.title = title || activity.title;
+    activity.category = category || activity.category;
+    activity.description = description !== undefined ? description : activity.description;
+    activity.date = date !== undefined ? date : activity.date;
+    activity.location = location !== undefined ? location : activity.location;
+    await activity.save();
+
+    res.json(activity);
   } catch (err) {
     res.status(500).json({ message: 'Server error', error: err.message });
   }

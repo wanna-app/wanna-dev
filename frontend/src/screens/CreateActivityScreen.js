@@ -17,17 +17,17 @@ import Input from '../components/Input';
 import Button from '../components/Button';
 
 const CATEGORIES = [
+  'Arts & Culture',
+  'Bars & Nightlife',
+  'Books & Learning',
+  'Fitness & Sports',
   'Food & Dining',
+  'Gaming & Tech',
+  'Movies & Shows',
   'Music & Concerts',
   'Outdoors & Adventure',
-  'Arts & Culture',
-  'Gaming & Tech',
-  'Fitness & Sports',
-  'Books & Learning',
-  'Bars & Nightlife',
-  'Travel',
-  'Movies & Shows',
   'Other',
+  'Travel',
 ];
 
 export default function CreateActivityScreen({ navigation }) {
@@ -36,6 +36,7 @@ export default function CreateActivityScreen({ navigation }) {
   const [description, setDescription] = useState('');
   const [date, setDate] = useState('');
   const [location, setLocation] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
 
@@ -58,7 +59,7 @@ export default function CreateActivityScreen({ navigation }) {
         description: description.trim(),
         date: date ? new Date(date).toISOString() : undefined,
         location: location.trim(),
-        imageUrl: '',
+        imageUrl: imageUrl.trim(),
       });
       Alert.alert(
         'Activity posted! 🎉',
@@ -77,6 +78,7 @@ export default function CreateActivityScreen({ navigation }) {
     setCategory('');
     setDescription('');
     setDate('');
+    setImageUrl('');
     setLocation('');
     setErrors({});
   };
@@ -120,13 +122,18 @@ export default function CreateActivityScreen({ navigation }) {
 
           {/* Form */}
           <View style={styles.form}>
-            <Input
-              label="Activity title"
-              value={title}
-              onChangeText={setTitle}
-              placeholder="Try the new ramen place on 1st Ave"
-              error={errors.title}
-            />
+            <View style={styles.titleFieldWrap}>
+              <View style={{ flex: 1 }}>
+                <Input
+                  label="Activity title"
+                  value={title}
+                  onChangeText={setTitle}
+                  placeholder="Try the new ramen place on 1st Ave"
+                  error={errors.title}
+                />
+              </View>
+              <Text style={styles.titleSuffix}>?</Text>
+            </View>
 
             {/* Category picker */}
             <View style={styles.fieldWrap}>
@@ -187,6 +194,15 @@ export default function CreateActivityScreen({ navigation }) {
               placeholder="e.g. Brooklyn Boulders, Chelsea, NYC"
             />
 
+            <Input
+              label="Photo URL or link (optional)"
+              value={imageUrl}
+              onChangeText={setImageUrl}
+              placeholder="e.g. https://example.com/photo.jpg or event link"
+              autoCapitalize="none"
+              keyboardType="url"
+            />
+
             <Button
               title="Post activity"
               onPress={handleCreate}
@@ -220,6 +236,8 @@ const styles = StyleSheet.create({
   previewTitle: { fontSize: 18, fontWeight: '800', color: colors.white, maxWidth: 220, lineHeight: 24 },
 
   form: { gap: 4 },
+  titleFieldWrap: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  titleSuffix: { fontSize: 28, fontWeight: '800', color: colors.primary, paddingTop: 18, alignSelf: 'flex-start' },
   fieldWrap: { marginBottom: 16 },
   fieldLabel: {
     fontSize: 13,

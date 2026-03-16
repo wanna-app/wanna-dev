@@ -19,7 +19,7 @@ import ActivityCard from '../components/ActivityCard';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 const SWIPE_THRESHOLD = SCREEN_WIDTH * 0.28;
-const CARD_WIDTH = SCREEN_WIDTH - 32;
+const CARD_WIDTH = SCREEN_WIDTH;
 
 export default function SwipeScreen({ navigation }) {
   const [activities, setActivities] = useState([]);
@@ -88,6 +88,9 @@ export default function SwipeScreen({ navigation }) {
           triggerSwipe('right');
         } else if (gestureState.dx < -SWIPE_THRESHOLD) {
           triggerSwipe('left');
+        } else if (Math.abs(gestureState.dx) < 5 && Math.abs(gestureState.dy) < 5) {
+          snapBack();
+          handleCardTap();
         } else {
           snapBack();
         }
@@ -142,6 +145,12 @@ export default function SwipeScreen({ navigation }) {
     navigation.navigate('UserProfile', { userId: creator._id });
   };
 
+  const handleCardTap = () => {
+    if (currentActivity) {
+      navigation.navigate('ActivityDetail', { activity: currentActivity });
+    }
+  };
+
   const currentActivity = activities[currentIndex];
   const nextActivity = activities[currentIndex + 1];
   const hasMore = currentIndex < activities.length;
@@ -160,13 +169,6 @@ export default function SwipeScreen({ navigation }) {
       {/* Header */}
       <View style={styles.header}>
         <Text style={styles.logo}>wanna</Text>
-        <TouchableOpacity
-          style={styles.headerBtn}
-          onPress={() => navigation.navigate('Matches')}
-          activeOpacity={0.7}
-        >
-          <Ionicons name="heart-outline" size={22} color={colors.text} />
-        </TouchableOpacity>
       </View>
 
       {/* Card area */}
@@ -238,39 +240,7 @@ export default function SwipeScreen({ navigation }) {
         )}
       </View>
 
-      {/* Action buttons */}
-      {hasMore && (
-        <View style={styles.actions}>
-          <TouchableOpacity
-            style={[styles.actionBtn, styles.passBtn]}
-            onPress={() => triggerSwipe('left')}
-            disabled={isAnimating}
-            activeOpacity={0.8}
-          >
-            <Ionicons name="close" size={30} color={colors.danger} />
-          </TouchableOpacity>
 
-          <View style={styles.countBadge}>
-            <Text style={styles.countText}>
-              {activities.length - currentIndex} left
-            </Text>
-          </View>
-
-          <TouchableOpacity
-            style={[styles.actionBtn, styles.likeBtn]}
-            onPress={() => triggerSwipe('right')}
-            disabled={isAnimating}
-            activeOpacity={0.8}
-          >
-            <Ionicons name="heart" size={26} color={colors.primary} />
-          </TouchableOpacity>
-        </View>
-      )}
-
-      {/* Swipe hint */}
-      {hasMore && currentIndex === 0 && (
-        <Text style={styles.hint}>Swipe right to say "Wanna go!" · Swipe left to pass</Text>
-      )}
     </SafeAreaView>
   );
 }
@@ -305,19 +275,6 @@ const styles = StyleSheet.create({
     color: colors.primary,
     letterSpacing: -0.5,
   },
-  headerBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 6,
-    elevation: 3,
-  },
   cardArea: {
     flex: 1,
     alignItems: 'center',
@@ -326,6 +283,8 @@ const styles = StyleSheet.create({
   cardWrapper: {
     position: 'absolute',
     width: CARD_WIDTH,
+    top: 0,
+    bottom: 0,
     alignItems: 'center',
   },
   cardBehind: {
@@ -368,53 +327,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '900',
     letterSpacing: 1,
-  },
-  actions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 48,
-    paddingVertical: 16,
-    gap: 24,
-  },
-  actionBtn: {
-    width: 62,
-    height: 62,
-    borderRadius: 31,
-    backgroundColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
-    elevation: 5,
-  },
-  passBtn: {
-    borderWidth: 1.5,
-    borderColor: colors.danger + '33',
-  },
-  likeBtn: {
-    borderWidth: 1.5,
-    borderColor: colors.primary + '33',
-  },
-  countBadge: {
-    backgroundColor: colors.primaryPale,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: 12,
-  },
-  countText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: colors.primary,
-  },
-  hint: {
-    fontSize: 12,
-    color: colors.textLight,
-    textAlign: 'center',
-    paddingBottom: 12,
-    fontWeight: '500',
   },
   emptyState: {
     alignItems: 'center',

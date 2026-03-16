@@ -131,6 +131,12 @@ function MatchCard({ match, currentUserId, onPress }) {
   );
 }
 
+const PLACEHOLDER_MATCHES = [
+  { _id: 'p1', users: [{ _id: 'u1', name: 'Jamie', age: 27, photos: [] }, { _id: 'me', name: 'You' }], activity: { _id: 'a1', title: 'Try that new ramen spot', category: 'Food & Dining' }, createdAt: new Date(Date.now() - 3600000 * 2).toISOString() },
+  { _id: 'p2', users: [{ _id: 'u2', name: 'Morgan', age: 30, photos: [] }, { _id: 'me', name: 'You' }], activity: { _id: 'a2', title: 'Rooftop jazz night', category: 'Music & Concerts' }, createdAt: new Date(Date.now() - 3600000 * 18).toISOString() },
+  { _id: 'p3', users: [{ _id: 'u3', name: 'Riley', age: 25, photos: [] }, { _id: 'me', name: 'You' }], activity: { _id: 'a3', title: 'Weekend hike at Palisades', category: 'Outdoors & Adventure' }, createdAt: new Date(Date.now() - 86400000).toISOString() },
+];
+
 export default function MatchesScreen({ navigation }) {
   const [incoming, setIncoming] = useState([]);
   const [matches, setMatches] = useState([]);
@@ -245,14 +251,25 @@ export default function MatchesScreen({ navigation }) {
                   ? 'No matches yet — keep swiping on activities!'
                   : 'Tap to say hi.'}
               </Text>
-              {matches.map((match) => (
-                <MatchCard
-                  key={match._id}
-                  match={match}
-                  currentUserId={currentUserId}
-                  onPress={handleMatchPress}
-                />
-              ))}
+              {matches.length > 0
+                ? matches.map((match) => (
+                    <MatchCard
+                      key={match._id}
+                      match={match}
+                      currentUserId={currentUserId}
+                      onPress={handleMatchPress}
+                    />
+                  ))
+                : PLACEHOLDER_MATCHES.map((match) => (
+                    <View key={match._id} style={{ opacity: 0.45 }}>
+                      <MatchCard
+                        match={{ ...match, users: [match.users[0], { _id: currentUserId || 'me', name: 'You' }] }}
+                        currentUserId={currentUserId || 'me'}
+                        onPress={() => Alert.alert('Demo match', 'This is a placeholder to show how matches will look. Start swiping to get real ones!')}
+                      />
+                    </View>
+                  ))
+              }
             </View>
 
             {/* Empty state */}

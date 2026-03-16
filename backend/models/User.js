@@ -13,6 +13,17 @@ const userSchema = new mongoose.Schema({
     city: { type: String, default: '' },
     state: { type: String, default: '' },
   },
+  career: { type: String, default: '' },
+  university: { type: String, default: '' },
+  drinkingPreference: { type: String, enum: ['', 'Never', 'Rarely', 'Sometimes', 'Often'], default: '' },
+  marijuanaPreference: { type: String, enum: ['', 'Never', 'Rarely', 'Sometimes', 'Often'], default: '' },
+  starSign: { type: String, default: '' },
+  preferences: {
+    ageMin: { type: Number, default: 18 },
+    ageMax: { type: Number, default: 60 },
+    maxDistance: { type: Number, default: 50 },
+    genders: [{ type: String }],
+  },
   createdAt: { type: Date, default: Date.now },
 });
 

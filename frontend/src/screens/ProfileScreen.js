@@ -61,11 +61,8 @@ export default function ProfileScreen({ navigation }) {
     );
   };
 
-  const handleLogout = () => {
-    Alert.alert('Log out', 'Are you sure?', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Log out', style: 'destructive', onPress: logout },
-    ]);
+  const handleProfileCardPress = () => {
+    navigation.navigate('UserProfile', { userId: user._id, isOwner: true });
   };
 
   return (
@@ -74,26 +71,17 @@ export default function ProfileScreen({ navigation }) {
         {/* Header */}
         <View style={styles.header}>
           <Text style={styles.headerTitle}>Profile</Text>
-          <View style={styles.headerActions}>
-            <TouchableOpacity
-              style={styles.headerBtn}
-              onPress={() => navigation.navigate('EditProfile')}
-              activeOpacity={0.7}
-            >
-              <Ionicons name="pencil-outline" size={18} color={colors.primary} />
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.headerBtn, { marginLeft: 8 }]}
-              onPress={handleLogout}
-              activeOpacity={0.7}
-            >
-              <Ionicons name="log-out-outline" size={18} color={colors.textSecondary} />
-            </TouchableOpacity>
-          </View>
+          <TouchableOpacity
+            style={styles.headerBtn}
+            onPress={() => navigation.navigate('Settings')}
+            activeOpacity={0.7}
+          >
+            <Ionicons name="settings-outline" size={18} color={colors.textSecondary} />
+          </TouchableOpacity>
         </View>
 
         {/* Profile card */}
-        <View style={styles.profileCard}>
+        <TouchableOpacity style={styles.profileCard} onPress={handleProfileCardPress} activeOpacity={0.85}>
           {user?.photos?.[0] ? (
             <Image source={{ uri: user.photos[0] }} style={styles.avatar} />
           ) : (
@@ -137,7 +125,7 @@ export default function ProfileScreen({ navigation }) {
               ))}
             </View>
           )}
-        </View>
+        </TouchableOpacity>
 
         {/* My Activities */}
         <View style={styles.section}>
@@ -165,7 +153,12 @@ export default function ProfileScreen({ navigation }) {
             activities.map((activity) => {
               const cat = getCategoryStyle(activity.category);
               return (
-                <View key={activity._id} style={styles.activityRow}>
+                <TouchableOpacity
+                  key={activity._id}
+                  style={styles.activityRow}
+                  onPress={() => navigation.navigate('EditActivity', { activity })}
+                  activeOpacity={0.8}
+                >
                   <View style={[styles.activityIcon, { backgroundColor: cat.light }]}>
                     <Text style={styles.activityEmoji}>{cat.emoji}</Text>
                   </View>
@@ -202,13 +195,13 @@ export default function ProfileScreen({ navigation }) {
                     </View>
                   </View>
                   <TouchableOpacity
-                    onPress={() => handleDeleteActivity(activity)}
+                    onPress={(e) => { e.stopPropagation(); handleDeleteActivity(activity); }}
                     style={styles.deleteBtn}
                     activeOpacity={0.7}
                   >
                     <Ionicons name="trash-outline" size={16} color={colors.textLight} />
                   </TouchableOpacity>
-                </View>
+                </TouchableOpacity>
               );
             })
           )}
@@ -228,7 +221,6 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   headerTitle: { fontSize: 26, fontWeight: '800', color: colors.text },
-  headerActions: { flexDirection: 'row' },
   headerBtn: {
     width: 38,
     height: 38,

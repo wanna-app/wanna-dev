@@ -15,12 +15,16 @@ import RegisterScreen from '../screens/RegisterScreen';
 
 // Main screens
 import SwipeScreen from '../screens/SwipeScreen';
+import TrendingScreen from '../screens/TrendingScreen';
 import MatchesScreen from '../screens/MatchesScreen';
 import CreateActivityScreen from '../screens/CreateActivityScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import ChatScreen from '../screens/ChatScreen';
 import UserProfileScreen from '../screens/UserProfileScreen';
 import EditProfileScreen from '../screens/EditProfileScreen';
+import ActivityDetailScreen from '../screens/ActivityDetailScreen';
+import EditActivityScreen from '../screens/EditActivityScreen';
+import SettingsScreen from '../screens/SettingsScreen';
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -57,11 +61,11 @@ function MainTabs() {
         }}
       />
       <Tab.Screen
-        name="Matches"
-        component={MatchesScreen}
+        name="Trending"
+        component={TrendingScreen}
         options={{
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="heart-outline" size={size} color={color} />
+            <Ionicons name="flame-outline" size={size} color={color} />
           ),
         }}
       />
@@ -89,6 +93,15 @@ function MainTabs() {
             >
               <Ionicons name="add" size={28} color={colors.white} />
             </View>
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="Matches"
+        component={MatchesScreen}
+        options={{
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="heart-outline" size={size} color={color} />
           ),
         }}
       />
@@ -135,8 +148,15 @@ export default function AppNavigator() {
               component={UserProfileScreen}
               options={{ presentation: 'modal', animationEnabled: true }}
             />
+            <Stack.Screen
+              name="ActivityDetail"
+              component={ActivityDetailScreen}
+              options={{ presentation: 'modal', animationEnabled: true }}
+            />
             <Stack.Screen name="Chat" component={ChatScreen} />
             <Stack.Screen name="EditProfile" component={EditProfileScreen} />
+            <Stack.Screen name="EditActivity" component={EditActivityScreen} />
+            <Stack.Screen name="Settings" component={SettingsScreen} />
           </>
         )}
       </Stack.Navigator>
